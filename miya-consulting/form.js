@@ -130,11 +130,16 @@
 
     var data = new URLSearchParams(new FormData(form)).toString();
 
-    fetch("/", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: data
-    })
+    // En mode aperçu, rien n'est envoyé (utile pour tester le parcours)
+    var envoi = CONFIG.modeApercu
+      ? Promise.resolve({ ok: true })
+      : fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: data
+        });
+
+    envoi
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         try {
