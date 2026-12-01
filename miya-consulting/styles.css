@@ -329,3 +329,30 @@ footer a { color: inherit; }
   .home-nav .logo-text small { display: none; }
   .home-nav .logo-mark { width: 36px; height: 36px; font-size: 19px; }
 }
+
+/* =====================================================================
+   FORMULAIRE SIMPLIFIÉ (candidature.html)
+   ===================================================================== */
+.qf-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 30px; margin-bottom: 12px; }
+.qf-top .btn-back { padding: 4px 0; font-size: 14.5px; }
+.btn-next { width: 100%; margin-top: 18px; }
+.privacy { text-align: center; font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.privacy[hidden] { display: none; }
+.privacy a { color: var(--muted); }
+
+.qf-done { text-align: center; padding: 10px 4px 4px; animation: fade .35s ease; }
+.qf-done[hidden], #qf-wrap[hidden] { display: none; }
+.done-check { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); box-shadow: 0 0 0 6px var(--gold-soft); }
+.done-check svg { width: 30px; height: 30px; fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.qf-done h2 { font-size: clamp(26px, 5.4vw, 32px); margin-bottom: 10px; }
+.qf-done > p { color: var(--muted); font-size: 16.5px; margin: 0 0 22px; }
+.qf-done strong { color: var(--navy); white-space: nowrap; }
+.btn-wa { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 16px; border: 1.5px solid var(--navy); border-radius: 14px; text-decoration: none; font-weight: 600; color: var(--navy); }
+.btn-wa[hidden] { display: none; }
+.btn-wa:hover { background: var(--chip); }
+.btn-wa svg { width: 20px; height: 20px; fill: #25A244; flex: 0 0 auto; }
+.done-sub { text-align: left; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; margin: 24px 0 6px !important; }
+.done-links { text-align: left; }
+.done-links a { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--navy); font-weight: 500; }
+.done-links a span { color: var(--gold-2); transition: transform .15s; }
+.done-links a:hover span { transform: translateX(3px); }

@@ -2,14 +2,8 @@
    CONFIGURATION — c'est le seul fichier à modifier
    ============================================================ */
 window.MIYA_CONFIG = {
-  // Ton lien Calendly (ou Cal.com) pour l'appel découverte
-  calendlyUrl: "https://calendly.com/TON-LIEN/appel-decouverte",
-
-  // Score minimum (sur 6) pour être considéré comme "prospect qualifié"
-  // et être envoyé vers la prise de rendez-vous.
-  // Points : chiffre d'affaires (1 à 3) + délai pour démarrer (0 à 3)
-  seuilQualification: 3,
-
-  // Ton compte TikTok (affiché sur la page de remerciement)
-  tiktokUrl: "https://www.tiktok.com/@TON-COMPTE"
+  // Ton numéro WhatsApp au format international, sans le + ni les espaces
+  // (ex : 33612345678 pour 06 12 34 56 78).
+  // Tant qu'il reste à 33600000000, le bouton WhatsApp est masqué.
+  whatsappNumero: "33600000000"
 };

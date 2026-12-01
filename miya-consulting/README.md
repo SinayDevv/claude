@@ -7,12 +7,10 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page d'accueil MIYA Consulting : présentation de l'offre |
-| `candidature.html` | Page **réservée aux prospects TikTok** + formulaire de qualification en 5 étapes |
-| `rendez-vous.html` | Page des prospects **qualifiés** → réservation Calendly |
-| `merci.html` | Page des prospects **non qualifiés** → remerciement |
+| `candidature.html` | Page **réservée aux prospects TikTok** + formulaire en 4 étapes |
 | `mentions-legales.html` | Mentions légales / RGPD (à compléter) |
-| `config.js` | **Seul fichier à modifier** : lien Calendly, seuil de score, lien TikTok |
-| `form.js` | Logique du formulaire (étapes, score, envoi) |
+| `config.js` | **Seul fichier à modifier** : numéro WhatsApp |
+| `form.js` | Logique du formulaire (étapes, envoi, confirmation) |
 | `styles.css` | Design (bleu nuit et or) |
 
 ## Mise en ligne sur Netlify (5 min)
@@ -30,25 +28,21 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 
 ## À personnaliser
 
-1. **`config.js`** : remplace `calendlyUrl` et `tiktokUrl` par tes liens.
+1. **`config.js`** : mets ton numéro WhatsApp (le bouton apparaît alors sur la confirmation).
 2. **`mentions-legales.html`** : complète les passages surlignés (SIRET, adresse, email).
 3. **Textes** : tout se modifie directement dans `index.html`.
 
-## Le score de qualification
+## Le formulaire
 
-Les 5 étapes : **métier** (avec champ libre si « Autre »), **département**, **chiffre d'affaires annuel**, **délai pour démarrer**, **coordonnées**.
-Chaque réponse rapporte des points (attribut `data-points` dans `index.html`), sur 6 au maximum :
+4 étapes, au plus simple :
 
-| Question | Points |
-|---|---|
-| Métier, département | 0 (servent à vérifier la zone) |
-| CA annuel | > 300 k€ = 3, 100–300 k€ = 2, < 100 k€ = 1 |
-| Délai | Maintenant = 3, Dans le mois = 2, D'ici 3 mois = 1, Je me renseigne = 0 |
+1. **Ton métier ?** : 10 métiers + « Autre » (un champ apparaît pour l'écrire)
+2. **Tu interviens où ?** : département ou ville
+3. **Ta boîte** : nom de la société, prénom, nom
+4. **On te rappelle sur quel numéro ?** : téléphone, puis bouton « Vérifier ma zone »
 
-- Score **≥ 3** (réglable dans `config.js`) → **QUALIFIÉ** → page de prise de rendez-vous
-- Sinon → **Non qualifié** → page de remerciement
-
-Le score et le statut sont enregistrés avec chaque réponse dans Netlify Forms.
+Après l'envoi, la personne voit « C'est noté, [prénom] » avec son numéro, un bouton WhatsApp
+et des liens vers la page d'accueil. Chaque réponse arrive dans **Netlify → Forms → qualification**.
 
 ## Lien à mettre dans ta bio TikTok
 
