@@ -550,3 +550,26 @@ footer a { color: inherit; }
 @media (max-width: 380px) {
   .nav-right .btn-sm { display: none; }
 }
+
+/* =====================================================================
+   PAGE TIKTOK : FORMULAIRE SEUL, CENTRÉ
+   ===================================================================== */
+.solo-body { background: var(--navy); }
+.solo {
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  padding: 28px 16px 32px;
+  background:
+    radial-gradient(700px 420px at 85% 0%, rgba(201,164,92,.18), transparent 65%),
+    radial-gradient(600px 460px at 0% 100%, rgba(29,58,102,.9), transparent 70%),
+    var(--navy);
+}
+.solo-logo .logo-text { color: #fff; }
+.solo-logo .logo-text small { color: var(--gold); }
+.solo .form-zone { width: 100%; max-width: 560px; padding: 0; margin: 0; }
+.solo .qf-card { box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); border-color: transparent; }
+.solo-foot { margin: 0; font-size: 13px; color: rgba(255,255,255,.55); text-align: center; }
+.solo-foot a { color: rgba(255,255,255,.75); }
+@media (min-width: 600px) {
+  .solo .qf-card { min-height: 540px; }
+}
