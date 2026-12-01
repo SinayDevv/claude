@@ -6,7 +6,8 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Landing page + formulaire de qualification en 5 étapes |
+| `index.html` | Page d'accueil MIYA Consulting : présentation de l'offre |
+| `candidature.html` | Page **réservée aux prospects TikTok** + formulaire de qualification en 5 étapes |
 | `rendez-vous.html` | Page des prospects **qualifiés** → réservation Calendly |
 | `merci.html` | Page des prospects **non qualifiés** → remerciement |
 | `mentions-legales.html` | Mentions légales / RGPD (à compléter) |
@@ -35,26 +36,35 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 
 ## Le score de qualification
 
-Les 5 étapes : **métier**, **département**, **chiffre d'affaires annuel**, **chantiers en plus par mois**, **coordonnées**.
+Les 5 étapes : **métier** (avec champ libre si « Autre »), **département**, **chiffre d'affaires annuel**, **délai pour démarrer**, **coordonnées**.
 Chaque réponse rapporte des points (attribut `data-points` dans `index.html`), sur 6 au maximum :
 
 | Question | Points |
 |---|---|
 | Métier, département | 0 (servent à vérifier la zone) |
 | CA annuel | > 300 k€ = 3, 100–300 k€ = 2, < 100 k€ = 1 |
-| Chantiers en plus / mois | > 5 = 3, 3–5 = 2, 1–2 = 1, aucun = 0 |
+| Délai | Maintenant = 3, Dans le mois = 2, D'ici 3 mois = 1, Je me renseigne = 0 |
 
 - Score **≥ 3** (réglable dans `config.js`) → **QUALIFIÉ** → page de prise de rendez-vous
 - Sinon → **Non qualifié** → page de remerciement
 
 Le score et le statut sont enregistrés avec chaque réponse dans Netlify Forms.
 
-## Suivre d'où viennent tes prospects
-
-Ajoute `?utm_source=` à ton lien, par exemple dans ta bio TikTok :
+## Lien à mettre dans ta bio TikTok
 
 ```
-https://ton-site.netlify.app/?utm_source=tiktok
+https://ton-site.fr/tiktok
+```
+
+Ce lien court (défini dans `netlify.toml`) envoie vers `candidature.html` et marque la source `tiktok` dans chaque réponse.
+Le reste du trafic arrive sur la page d'accueil `index.html`, dont les boutons mènent aussi au formulaire (source `site`).
+
+## Suivre d'autres sources
+
+Pour d'autres réseaux, ajoute `?utm_source=` au lien du formulaire, par exemple pour Instagram :
+
+```
+https://ton-site.fr/candidature.html?utm_source=instagram
 ```
 
 La valeur apparaît dans le champ **source** de chaque réponse.

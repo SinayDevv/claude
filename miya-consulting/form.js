@@ -46,10 +46,26 @@
     return r ? r.value : "";
   }
 
+  // Choix "Autre" : un champ apparaît pour écrire son métier
+  var autreField = document.getElementById("autre-field");
+  var autreInput = form.elements["metier_autre"];
+  function autreChoisi() {
+    var r = form.querySelector('input[name="metier"]:checked');
+    return !!(r && r.hasAttribute("data-autre"));
+  }
+  function metierLabel() {
+    return autreChoisi() ? (autreInput.value.trim() || "Autre") : checkedValue("metier");
+  }
+  function syncAutre() {
+    var on = autreChoisi();
+    if (autreField) autreField.hidden = !on;
+    if (autreInput) autreInput.required = on;
+  }
+
   // Petit rappel "Couvreur · 69" en haut de la carte
   function renderRecap() {
     recap.textContent = "";
-    var items = [checkedValue("metier"), select.value ? select.value.split(" · ")[0] : ""];
+    var items = [metierLabel(), select.value ? select.value.split(" · ")[0] : ""];
     items.forEach(function (t) {
       if (!t) return;
       var s = document.createElement("span");
@@ -64,7 +80,7 @@
     count.textContent = "Étape " + (current + 1) + " sur " + total;
     btnBack.hidden = current === 0;
     // Les questions à choix avancent toutes seules : le bouton n'apparaît que pour les autres étapes
-    btnNext.hidden = hasRadios(current);
+    btnNext.hidden = hasRadios(current) && !(current === 0 && autreChoisi());
     btnNext.textContent = isLast() ? "Vérifier ma zone" : "Continuer";
     btnNext.classList.toggle("btn-gold", isLast());
     renderRecap();
@@ -80,9 +96,10 @@
     var fields = step.querySelectorAll("input:not([type=radio]), select");
     for (var i = 0; i < fields.length; i++) {
       var f = fields[i];
-      if (!f.checkValidity()) {
+      if (!f.checkValidity() || (f === autreInput && f.required && !f.value.trim())) {
         if (f.type === "checkbox") showError("Coche la case pour qu'on puisse te rappeler.");
         else if (f.tagName === "SELECT") showError("Choisis ton département.");
+        else if (f === autreInput) showError("Écris ton métier pour continuer.");
         else if (f.type === "email") showError("Ton adresse email ne semble pas valide.");
         else if (f.type === "tel") showError("Ton numéro de téléphone ne semble pas valide.");
         else showError("Merci de remplir tous les champs.");
@@ -105,13 +122,28 @@
   }
 
   form.addEventListener("change", function (e) {
+    if (e.target.name === "metier") {
+      syncAutre();
+      if (autreChoisi()) {
+        clearError();
+        render();
+        autreInput.focus();
+        return;
+      }
+    }
     if (e.target.type === "radio" || (e.target === select && select.value)) {
       clearError();
       renderRecap();
       setTimeout(function () { if (!isLast()) goTo(current + 1); }, 260);
     }
   });
-  form.addEventListener("input", clearError);
+  form.addEventListener("input", function (e) {
+    clearError();
+    if (e.target === autreInput) renderRecap();
+  });
+  form.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target === autreInput) { e.preventDefault(); next(); }
+  });
   form.addEventListener("submit", function (e) { e.preventDefault(); next(); });
   btnNext.addEventListener("click", next);
   btnBack.addEventListener("click", function () { goTo(current - 1); });
@@ -155,7 +187,7 @@
           sessionStorage.setItem("miya_lead", JSON.stringify({
             prenom: form.elements["prenom"].value,
             email: form.elements["email"].value,
-            metier: checkedValue("metier"),
+            metier: metierLabel(),
             departement: select.value
           }));
         } catch (err) { /* stockage indisponible : pas grave */ }

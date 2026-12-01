@@ -3,6 +3,12 @@
 [build]
   publish = "."
 
+# Lien court à mettre dans la bio TikTok : ton-site.fr/tiktok
+[[redirects]]
+  from = "/tiktok"
+  to = "/candidature.html?utm_source=tiktok"
+  status = 302
+
 [[headers]]
   for = "/*"
   [headers.values]
