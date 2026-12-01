@@ -26,8 +26,8 @@
   <div class="container">
     <div class="result-card">
       <div class="badge">✓</div>
-      <h1 id="titre">Bonne nouvelle, ton profil correspond !</h1>
-      <p>D'après tes réponses, on peut t'aider à atteindre tes objectifs. Choisis maintenant un créneau pour ton <strong>appel découverte gratuit</strong> (30 min).</p>
+      <h1 id="titre">Ton profil nous intéresse !</h1>
+      <p id="zone">Réserve ton <strong>appel découverte gratuit</strong> (30 min) : on confirme ensemble que ta zone est libre et on te présente le plan.</p>
       <div id="calendar"></div>
       <p style="font-size:14px;margin-top:18px">Un empêchement ? Réponds simplement à l'email de confirmation pour déplacer ton rendez-vous.</p>
     </div>
@@ -50,7 +50,15 @@
     try { lead = JSON.parse(sessionStorage.getItem("miya_lead") || "{}"); } catch (e) {}
 
     if (lead.prenom) {
-      document.getElementById("titre").textContent = "Bonne nouvelle " + lead.prenom + ", ton profil correspond !";
+      document.getElementById("titre").textContent = lead.prenom + ", ton profil nous intéresse !";
+    }
+    if (lead.metier && lead.departement) {
+      var z = document.getElementById("zone");
+      z.textContent = "";
+      z.append("Ta demande pour ");
+      var b = document.createElement("strong");
+      b.textContent = lead.metier + " · " + lead.departement.replace(" · ", " ");
+      z.append(b, " est enregistrée. Réserve ton appel découverte gratuit (30 min) : on confirme ensemble que ta zone est libre et on te présente le plan.");
     }
 
     var box = document.getElementById("calendar");

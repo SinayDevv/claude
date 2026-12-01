@@ -6,13 +6,13 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Landing page simple + formulaire de qualification en 4 étapes |
+| `index.html` | Landing page + formulaire de qualification en 5 étapes |
 | `rendez-vous.html` | Page des prospects **qualifiés** → réservation Calendly |
 | `merci.html` | Page des prospects **non qualifiés** → remerciement |
 | `mentions-legales.html` | Mentions légales / RGPD (à compléter) |
 | `config.js` | **Seul fichier à modifier** : lien Calendly, seuil de score, lien TikTok |
 | `form.js` | Logique du formulaire (étapes, score, envoi) |
-| `styles.css` | Design (beige, bleu nuit et bronze) |
+| `styles.css` | Design (bleu nuit et or) |
 
 ## Mise en ligne sur Netlify (5 min)
 
@@ -35,16 +35,16 @@ Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **N
 
 ## Le score de qualification
 
-Les 4 étapes : **activité**, **chiffre d'affaires**, **délai pour démarrer**, **coordonnées**.
+Les 5 étapes : **métier**, **département**, **chiffre d'affaires annuel**, **chantiers en plus par mois**, **coordonnées**.
 Chaque réponse rapporte des points (attribut `data-points` dans `index.html`), sur 6 au maximum :
 
 | Question | Points |
 |---|---|
-| Activité | 0 (sert seulement à savoir qui te contacte) |
-| CA mensuel | > 10 k€ = 3, 3–10 k€ = 2, < 3 k€ = 1, pas encore = 0 |
-| Délai | Maintenant = 3, Dans le mois = 2, D'ici 3 mois = 1, Je regarde juste = 0 |
+| Métier, département | 0 (servent à vérifier la zone) |
+| CA annuel | > 300 k€ = 3, 100–300 k€ = 2, < 100 k€ = 1 |
+| Chantiers en plus / mois | > 5 = 3, 3–5 = 2, 1–2 = 1, aucun = 0 |
 
-- Score **≥ 4** (réglable dans `config.js`) → **QUALIFIÉ** → page de prise de rendez-vous
+- Score **≥ 3** (réglable dans `config.js`) → **QUALIFIÉ** → page de prise de rendez-vous
 - Sinon → **Non qualifié** → page de remerciement
 
 Le score et le statut sont enregistrés avec chaque réponse dans Netlify Forms.

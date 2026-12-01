@@ -7,7 +7,8 @@ window.MIYA_CONFIG = {
 
   // Score minimum (sur 6) pour être considéré comme "prospect qualifié"
   // et être envoyé vers la prise de rendez-vous.
-  seuilQualification: 4,
+  // Points : chiffre d'affaires (1 à 3) + chantiers en plus par mois (0 à 3)
+  seuilQualification: 3,
 
   // Ton compte TikTok (affiché sur la page de remerciement)
   tiktokUrl: "https://www.tiktok.com/@TON-COMPTE"
