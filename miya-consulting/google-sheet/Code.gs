@@ -4,14 +4,18 @@
  * Installation (une seule fois) :
  * 1. Crée un Google Sheet vide (ex : "Prospects MIYA").
  * 2. Menu Extensions > Apps Script, colle tout ce fichier à la place du code existant, enregistre.
- * 3. Bouton Déployer > Nouveau déploiement > type "Application Web".
+ * 3. En haut, choisis la fonction "installer" puis clique sur Exécuter et accepte les autorisations
+ *    (Google affiche un avertissement "application non validée" : clique sur Paramètres avancés > Accéder).
+ * 4. Bouton Déployer > Nouveau déploiement > type "Application Web".
  *    - Exécuter en tant que : Moi
  *    - Qui a accès : Tout le monde
- * 4. Autorise l'accès quand Google le demande, puis copie l'URL qui finit par /exec.
- * 5. Colle cette URL dans config.js, ligne googleSheetUrl, et remets le site en ligne.
+ * 5. Copie l'URL qui finit par /exec.
+ * 6. Colle cette URL dans config.js, ligne googleSheetUrl, et remets le site en ligne.
  */
 
 var ONGLET = "Prospects";
+// Tu reçois aussi un email à chaque nouveau prospect (laisse "" pour désactiver)
+var EMAIL_ALERTE = "yanischarfeddine@gmail.com";
 var COLONNES = [
   "Date", "Formulaire", "Source", "Prénom", "Nom", "Entreprise", "Téléphone", "Email",
   "Métier", "Zone", "Sujet / site existant", "Message", "Statut", "Notes"
@@ -42,6 +46,7 @@ function doPost(e) {
       "À rappeler",
       ""
     ]);
+    alerte_(p, metier);
     return ok_();
   } finally {
     lock.releaseLock();
@@ -62,6 +67,32 @@ function feuille_() {
     feuille.getRange(2, COLONNES.indexOf("Statut") + 1, 1000, 1).setDataValidation(statuts);
   }
   return feuille;
+}
+
+function alerte_(p, metier) {
+  if (!EMAIL_ALERTE) return;
+  var nom = ((p.prenom || "") + " " + (p.nom || "")).trim() || "Sans nom";
+  var lignes = [
+    "Nouveau prospect sur le site MIYA",
+    "",
+    "Nom : " + nom,
+    "Entreprise : " + (p.societe || "-"),
+    "Téléphone : " + (p.telephone || "-"),
+    "Email : " + (p.email || "-"),
+    "Métier : " + (metier || "-"),
+    "Zone : " + (p.zone || "-"),
+    "Sujet : " + (p.sujet || p.site_existant || "-"),
+    "Message : " + (p.message || "-"),
+    "Formulaire : " + (p.formulaire || "-") + " · Source : " + (p.source || "-"),
+    "",
+    "Tableau : " + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+  ];
+  MailApp.sendEmail(EMAIL_ALERTE, "Nouveau prospect : " + nom + " (" + (metier || p.formulaire || "site") + ")", lignes.join("\n"));
+}
+
+/** Lance cette fonction une fois depuis l'éditeur (bouton Exécuter) pour créer les colonnes et autoriser l'accès. */
+function installer() {
+  feuille_();
 }
 
 function ok_() {
