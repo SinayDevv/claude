@@ -1,48 +1,53 @@
-# MIYA Consulting — Landing page + formulaire de qualification
+# Site MIYA Consulting
 
-Site statique (HTML/CSS/JS, aucune dépendance) prêt à être hébergé sur **Netlify**.
+Site statique (HTML, CSS et JavaScript, sans dépendance) prêt à être hébergé sur **Netlify**.
 
-## Contenu
+## Les pages
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Page d'accueil MIYA Consulting : présentation de l'offre |
-| `candidature.html` | Page **réservée aux prospects TikTok** + formulaire en 4 étapes |
-| `mentions-legales.html` | Mentions légales / RGPD (à compléter) |
-| `config.js` | **Seul fichier à modifier** : numéro WhatsApp |
-| `form.js` | Logique du formulaire (étapes, envoi, confirmation) |
+| `index.html` | Accueil : les deux offres, la méthode, l'exclusivité par zone, la FAQ |
+| `sites-internet.html` | Offre site internet à 35 €/mois + formulaire de demande |
+| `contact.html` | Toutes les façons de vous joindre + formulaire de contact |
+| `candidature.html` | Page **réservée aux prospects TikTok** (formulaire en 4 étapes) |
+| `mentions-legales.html` | Mentions légales et confidentialité |
+| `config.js` | **Seul fichier à modifier** : email, WhatsApp, Calendly, Google Sheet |
+| `site.js` | Menu mobile, liens de contact, envoi des formulaires |
+| `form.js` | Formulaire en 4 étapes de la page TikTok |
 | `styles.css` | Design (bleu nuit et or) |
+| `google-sheet/Code.gs` | Script à coller dans Google Sheets pour enregistrer les prospects |
 
 ## Mise en ligne sur Netlify (5 min)
 
-1. Va sur [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project** → GitHub → choisis ce dépôt.
-2. Réglages de build :
-   - **Base directory** : `miya-consulting`
-   - **Build command** : *(vide)*
-   - **Publish directory** : `miya-consulting`
-3. Clique sur **Deploy**.
-4. Dans **Site configuration → Forms**, clique sur **Enable form detection**, puis relance un déploiement (*Deploys → Trigger deploy*).
-5. Dans **Forms → qualification → Form notifications**, ajoute une **notification par email** pour recevoir chaque nouveau prospect.
+1. Sur [app.netlify.com](https://app.netlify.com) : **Add new site → Import an existing project** → GitHub → ce dépôt.
+2. Réglages : **Base directory** `miya-consulting`, **Build command** vide, **Publish directory** `miya-consulting`.
+3. **Deploy**.
+4. **Site configuration → Forms → Enable form detection**, puis relance un déploiement.
+5. **Forms → Form notifications → Add notification → Email notification** : mets ton email pour être prévenu à chaque prospect.
 
-> Option sans GitHub : glisse-dépose le dossier `miya-consulting` sur [app.netlify.com/drop](https://app.netlify.com/drop).
+## Où retrouver tes prospects pour les rappeler
 
-## À personnaliser
+Le site a 3 formulaires : `qualification` (page TikTok), `site-internet` et `contact`.
 
-1. **`config.js`** : mets ton numéro WhatsApp (le bouton apparaît alors sur la confirmation).
-2. **`mentions-legales.html`** : complète les passages surlignés (SIRET, adresse, email).
-3. **Textes** : tout se modifie directement dans `index.html`.
+**1. Netlify (automatique)**
+Chaque réponse est enregistrée dans **Netlify → Forms**. Tu peux les consulter et les exporter en CSV.
+Avec la notification email (étape 5 ci-dessus), tu reçois chaque prospect dans ta boîte mail dès qu'il valide.
 
-## Le formulaire
+**2. Google Sheet (recommandé pour suivre tes rappels)**
+Chaque prospect est ajouté en une ligne, avec une colonne **Statut** (À rappeler, Rappelé – pas joint, RDV pris, Client, Pas intéressé) et une colonne **Notes**.
 
-4 étapes, au plus simple :
+1. Crée un Google Sheet vide.
+2. **Extensions → Apps Script**, colle le contenu de `google-sheet/Code.gs`, enregistre.
+3. **Déployer → Nouveau déploiement → Application Web** : « Exécuter en tant que : Moi », « Qui a accès : Tout le monde ».
+4. Copie l'URL qui finit par `/exec` et colle-la dans `config.js` (ligne `googleSheetUrl`).
+5. Remets le site en ligne (un `git push` suffit si Netlify est relié à GitHub).
 
-1. **Ton métier ?** : 10 métiers + « Autre » (un champ apparaît pour l'écrire)
-2. **Tu interviens où ?** : département ou ville
-3. **Ta boîte** : nom de la société, prénom, nom
-4. **On te rappelle sur quel numéro ?** : téléphone, puis bouton « Vérifier ma zone »
+## À personnaliser dans `config.js`
 
-Après l'envoi, la personne voit « C'est noté, [prénom] » avec son numéro, un bouton WhatsApp
-et des liens vers la page d'accueil. Chaque réponse arrive dans **Netlify → Forms → qualification**.
+- `email` : ton email affiché sur le site.
+- `whatsappNumero` : ton numéro au format `33612345678`. Les boutons WhatsApp apparaissent dès qu'il est rempli.
+- `calendlyUrl` : ton lien de prise de rendez-vous. Sans lien, « Réserver un appel » mène au formulaire de contact.
+- `googleSheetUrl` : voir ci-dessus.
 
 ## Lien à mettre dans ta bio TikTok
 
@@ -51,14 +56,5 @@ https://ton-site.fr/tiktok
 ```
 
 Ce lien court (défini dans `netlify.toml`) envoie vers `candidature.html` et marque la source `tiktok` dans chaque réponse.
-Le reste du trafic arrive sur la page d'accueil `index.html`, dont les boutons mènent aussi au formulaire (source `site`).
 
-## Suivre d'autres sources
-
-Pour d'autres réseaux, ajoute `?utm_source=` au lien du formulaire, par exemple pour Instagram :
-
-```
-https://ton-site.fr/candidature.html?utm_source=instagram
-```
-
-La valeur apparaît dans le champ **source** de chaque réponse.
+Pour d'autres réseaux, ajoute `?utm_source=` au lien, par exemple `candidature.html?utm_source=instagram`.

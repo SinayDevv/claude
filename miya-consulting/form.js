@@ -1,9 +1,6 @@
 (function () {
   var CONFIG = window.MIYA_CONFIG || {};
 
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
-
   var form = document.getElementById("qf");
   if (!form) return;
 
@@ -116,22 +113,9 @@
     btnNext.disabled = true;
     btnNext.textContent = "Envoi…";
 
-    var data = new URLSearchParams(new FormData(form)).toString();
-
-    // En mode aperçu, rien n'est envoyé (utile pour tester le parcours)
-    var envoi = CONFIG.modeApercu
-      ? Promise.resolve({ ok: true })
-      : fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: data
-        });
-
-    envoi
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        showDone();
-      })
+    // Envoi vers Netlify Forms (+ Google Sheet si configuré), voir site.js
+    window.MIYA_envoyer(form)
+      .then(function () { showDone(); })
       .catch(function () {
         btnNext.disabled = false;
         btnNext.textContent = "Réessayer";
