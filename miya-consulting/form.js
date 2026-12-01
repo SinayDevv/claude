@@ -1,6 +1,6 @@
 (function () {
   var CONFIG = window.MIYA_CONFIG || {};
-  var SEUIL = Number(CONFIG.seuilQualification) || 7;
+  var SEUIL = Number(CONFIG.seuilQualification) || 4;
 
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -20,46 +20,39 @@
 
   // Source du trafic (ex : ?utm_source=tiktok dans le lien en bio)
   var params = new URLSearchParams(window.location.search);
-  form.elements["source"].value =
-    params.get("utm_source") || params.get("source") || (document.referrer ? new URL(document.referrer).hostname : "direct");
+  var ref = "direct";
+  try { if (document.referrer) ref = new URL(document.referrer).hostname; } catch (e) {}
+  form.elements["source"].value = params.get("utm_source") || params.get("source") || ref;
 
-  function showError(msg) {
-    errorBox.textContent = msg;
-    errorBox.classList.add("show");
-  }
-  function clearError() {
-    errorBox.textContent = "";
-    errorBox.classList.remove("show");
-  }
-
+  function showError(msg) { errorBox.textContent = msg; errorBox.classList.add("show"); }
+  function clearError() { errorBox.textContent = ""; errorBox.classList.remove("show"); }
   function isLast() { return current === total - 1; }
 
   function render() {
     steps.forEach(function (s, i) { s.classList.toggle("active", i === current); });
-    bar.style.width = Math.round((current / (total - 1)) * 100) + "%";
-    count.textContent = "Question " + (current + 1) + " / " + total;
+    bar.style.width = Math.round(((current + 1) / total) * 100) + "%";
+    count.textContent = "Étape " + (current + 1) + " sur " + total;
     btnBack.hidden = current === 0;
-    btnNext.textContent = isLast() ? "Envoyer ma candidature" : "Continuer →";
-    btnNext.className = isLast() ? "btn btn-gold" : "btn btn-navy";
+    // Les questions à choix avancent toutes seules : le bouton n'apparaît qu'à la dernière étape
+    btnNext.hidden = !isLast();
     clearError();
   }
 
   function validateStep() {
     var step = steps[current];
-    var radios = step.querySelectorAll('input[type="radio"]');
-    if (radios.length && !step.querySelector('input[type="radio"]:checked')) {
+    if (step.querySelector('input[type="radio"]') && !step.querySelector('input[type="radio"]:checked')) {
       showError("Choisis une réponse pour continuer.");
       return false;
     }
-    var fields = step.querySelectorAll("input:not([type=radio]), textarea");
+    var fields = step.querySelectorAll("input:not([type=radio])");
     for (var i = 0; i < fields.length; i++) {
-      if (!fields[i].checkValidity()) {
-        var f = fields[i];
-        if (f.type === "checkbox") showError("Merci d'accepter d'être recontacté pour envoyer ta candidature.");
+      var f = fields[i];
+      if (!f.checkValidity()) {
+        if (f.type === "checkbox") showError("Coche la case pour qu'on puisse te rappeler.");
         else if (f.type === "email") showError("Ton adresse email ne semble pas valide.");
         else if (f.type === "tel") showError("Ton numéro de téléphone ne semble pas valide.");
-        else showError("Merci de remplir tous les champs obligatoires.");
-        f.focus();
+        else showError("Merci de remplir tous les champs.");
+        if (f.type !== "checkbox") f.focus();
         return false;
       }
     }
@@ -69,8 +62,6 @@
   function goTo(i) {
     current = Math.max(0, Math.min(total - 1, i));
     render();
-    var first = steps[current].querySelector("textarea, input:not([type=radio]):not([type=hidden])");
-    if (first && window.matchMedia("(min-width: 681px)").matches) first.focus({ preventScroll: true });
   }
 
   function next() {
@@ -79,54 +70,37 @@
     else goTo(current + 1);
   }
 
-  // Avance automatiquement quand on clique sur une réponse
   form.addEventListener("change", function (e) {
     if (e.target.type === "radio") {
       clearError();
-      setTimeout(function () { if (!isLast()) goTo(current + 1); }, 280);
+      setTimeout(function () { if (!isLast()) goTo(current + 1); }, 260);
     }
   });
-
-  // Raccourcis clavier A, B, C… sur les questions à choix
-  document.addEventListener("keydown", function (e) {
-    var tag = (e.target.tagName || "").toLowerCase();
-    if (tag === "input" && e.target.type !== "radio") return;
-    if (tag === "textarea") return;
-    var rect = form.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-    var key = e.key.toUpperCase();
-    var span = steps[current].querySelector('.choice span[data-key="' + key + '"]');
-    if (span) {
-      var input = span.previousElementSibling;
-      input.checked = true;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    } else if (e.key === "Enter" && tag !== "button") {
-      e.preventDefault();
-      next();
-    }
-  });
-
   form.addEventListener("input", clearError);
+  form.addEventListener("submit", function (e) { e.preventDefault(); next(); });
   btnNext.addEventListener("click", next);
   btnBack.addEventListener("click", function () { goTo(current - 1); });
-  form.addEventListener("submit", function (e) { e.preventDefault(); next(); });
 
+  // Score = somme des points des réponses ; max = somme des meilleurs points de chaque question
   function computeScore() {
-    var score = 0;
-    form.querySelectorAll('input[type="radio"]:checked').forEach(function (r) {
-      score += Number(r.getAttribute("data-points")) || 0;
+    var score = 0, max = 0, groups = {};
+    form.querySelectorAll('input[type="radio"]').forEach(function (r) {
+      var pts = Number(r.getAttribute("data-points")) || 0;
+      groups[r.name] = Math.max(groups[r.name] || 0, pts);
+      if (r.checked) score += pts;
     });
-    return score;
+    Object.keys(groups).forEach(function (k) { max += groups[k]; });
+    return { score: score, max: max };
   }
 
   function submit() {
-    var score = computeScore();
-    var qualifie = score >= SEUIL;
-    form.elements["score"].value = score + " / 12";
+    var s = computeScore();
+    var qualifie = s.score >= SEUIL;
+    form.elements["score"].value = s.score + " / " + s.max;
     form.elements["statut"].value = qualifie ? "QUALIFIÉ" : "Non qualifié";
 
     btnNext.disabled = true;
-    btnNext.textContent = "Envoi en cours…";
+    btnNext.textContent = "Envoi…";
 
     var data = new URLSearchParams(new FormData(form)).toString();
 
@@ -145,7 +119,6 @@
         try {
           sessionStorage.setItem("miya_lead", JSON.stringify({
             prenom: form.elements["prenom"].value,
-            nom: form.elements["nom"].value,
             email: form.elements["email"].value
           }));
         } catch (err) { /* stockage indisponible : pas grave */ }
