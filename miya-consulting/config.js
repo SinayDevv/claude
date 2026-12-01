@@ -16,5 +16,5 @@ window.MIYA_CONFIG = {
 
   // Adresse du Google Sheet qui enregistre tes prospects (voir README, partie « Google Sheet »).
   // Laisse vide si tu n'utilises que Netlify.
-  googleSheetUrl: ""
+  googleSheetUrl: "https://script.google.com/macros/s/AKfycbyq56ehRoEdEp4SOEJx8ERP8RSx-gyxpeKWz5d7ldB9Dw2BiKCDiaU5LYAbJbb2jqSN/exec"
 };
