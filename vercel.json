@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/tiktok", "destination": "/candidature.html?utm_source=tiktok", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/miya-consulting/index.html" },
+    { "source": "/:path*", "destination": "/miya-consulting/:path*" }
+  ]
+}
