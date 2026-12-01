@@ -15,6 +15,9 @@ window.MIYA_CONFIG = {
   calendlyUrl: "",
 
   // Adresse du Google Sheet qui enregistre tes prospects (voir README, partie « Google Sheet »).
-  // Laisse vide si tu n'utilises que Netlify.
-  googleSheetUrl: "https://script.google.com/macros/s/AKfycbyq56ehRoEdEp4SOEJx8ERP8RSx-gyxpeKWz5d7ldB9Dw2BiKCDiaU5LYAbJbb2jqSN/exec"
+  googleSheetUrl: "https://script.google.com/macros/s/AKfycbyq56ehRoEdEp4SOEJx8ERP8RSx-gyxpeKWz5d7ldB9Dw2BiKCDiaU5LYAbJbb2jqSN/exec",
+
+  // true seulement si le site est hébergé sur Netlify (enregistre aussi les prospects dans Netlify Forms).
+  // Sur Vercel, laisse false : les prospects vont dans le Google Sheet.
+  netlifyForms: false
 };

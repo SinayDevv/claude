@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/tiktok", "destination": "/candidature.html?utm_source=tiktok", "permanent": false }
+  ]
+}

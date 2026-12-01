@@ -1,6 +1,6 @@
 # Site MIYA Consulting
 
-Site statique (HTML, CSS et JavaScript, sans dépendance) prêt à être hébergé sur **Netlify**.
+Site statique (HTML, CSS et JavaScript, sans dépendance) prêt à être hébergé sur **Vercel** (ou Netlify).
 
 ## Les pages
 
@@ -17,30 +17,36 @@ Site statique (HTML, CSS et JavaScript, sans dépendance) prêt à être héberg
 | `styles.css` | Design (bleu nuit et or) |
 | `google-sheet/Code.gs` | Script à coller dans Google Sheets pour enregistrer les prospects |
 
-## Mise en ligne sur Netlify (5 min)
+## Mise en ligne sur Vercel (5 min)
 
-1. Sur [app.netlify.com](https://app.netlify.com) : **Add new site → Import an existing project** → GitHub → ce dépôt.
-2. Réglages : **Base directory** `miya-consulting`, **Build command** vide, **Publish directory** `miya-consulting`.
-3. **Deploy**.
-4. **Site configuration → Forms → Enable form detection**, puis relance un déploiement.
-5. **Forms → Form notifications → Add notification → Email notification** : mets ton email pour être prévenu à chaque prospect.
+1. Sur [vercel.com](https://vercel.com) : **Sign up → Continue with GitHub**.
+2. **Add New… → Project** → importe le dépôt `sinaydevv/claude`.
+3. Réglages :
+   - **Root Directory** : `miya-consulting` (bouton *Edit*)
+   - **Framework Preset** : *Other*
+   - Pas de commande de build
+4. **Deploy** : tu obtiens un lien `https://xxxx.vercel.app`.
+5. Le site est sur la branche `claude/epic-thompson-8lklzs` : dans **Settings → Environments → Production → Branch Tracking**,
+   mets cette branche (ou fusionne-la dans `main`), puis redéploie.
+6. Nom de domaine : **Settings → Domains → Add**, puis copie chez ton vendeur de domaine les réglages DNS que Vercel affiche.
+
+Le lien court `/tiktok` est défini dans `vercel.json`.
+
+> Sur Netlify : mets `netlifyForms: true` dans `config.js` pour enregistrer aussi les prospects dans Netlify Forms
+> (Base directory et Publish directory : `miya-consulting`, puis *Forms → Enable form detection*).
 
 ## Où retrouver tes prospects pour les rappeler
 
 Le site a 3 formulaires : `qualification` (page TikTok), `site-internet` et `contact`.
+Chaque prospect est envoyé dans ton **Google Sheet** (onglet « Prospects ») et tu reçois un **email d'alerte**.
 
-**1. Netlify (automatique)**
-Chaque réponse est enregistrée dans **Netlify → Forms**. Tu peux les consulter et les exporter en CSV.
-Avec la notification email (étape 5 ci-dessus), tu reçois chaque prospect dans ta boîte mail dès qu'il valide.
+- Colonne **Statut** : À rappeler, Rappelé – pas joint, RDV pris, Client, Pas intéressé.
+- Colonne **Notes** : libre.
 
-**2. Google Sheet (recommandé pour suivre tes rappels)**
-Chaque prospect est ajouté en une ligne, avec une colonne **Statut** (À rappeler, Rappelé – pas joint, RDV pris, Client, Pas intéressé) et une colonne **Notes**.
-
-1. Crée un Google Sheet vide.
-2. **Extensions → Apps Script**, colle le contenu de `google-sheet/Code.gs`, enregistre.
-3. **Déployer → Nouveau déploiement → Application Web** : « Exécuter en tant que : Moi », « Qui a accès : Tout le monde ».
-4. Copie l'URL qui finit par `/exec` et colle-la dans `config.js` (ligne `googleSheetUrl`).
-5. Remets le site en ligne (un `git push` suffit si Netlify est relié à GitHub).
+Le script est dans `google-sheet/Code.gs`. S'il faut le refaire : Google Sheet → **Extensions → Apps Script** → coller le code →
+exécuter `installer` → **Déployer → Application Web** (Exécuter en tant que : Moi, Qui a accès : **Tout le monde**) →
+copier l'URL `/exec` dans `config.js` (`googleSheetUrl`).
+Après chaque modification du script : **Gérer les déploiements → ✏️ → Version : Nouvelle version → Déployer**.
 
 ## À personnaliser dans `config.js`
 
@@ -48,6 +54,7 @@ Chaque prospect est ajouté en une ligne, avec une colonne **Statut** (À rappel
 - `whatsappNumero` : ton numéro au format `33612345678`. Les boutons WhatsApp apparaissent dès qu'il est rempli.
 - `calendlyUrl` : ton lien de prise de rendez-vous. Sans lien, « Réserver un appel » mène au formulaire de contact.
 - `googleSheetUrl` : voir ci-dessus.
+- `netlifyForms` : `false` sur Vercel, `true` sur Netlify.
 
 ## Lien à mettre dans ta bio TikTok
 
@@ -55,6 +62,6 @@ Chaque prospect est ajouté en une ligne, avec une colonne **Statut** (À rappel
 https://ton-site.fr/tiktok
 ```
 
-Ce lien court (défini dans `netlify.toml`) envoie vers `candidature.html` et marque la source `tiktok` dans chaque réponse.
+Ce lien court (défini dans `vercel.json` et `netlify.toml`) envoie vers `candidature.html` et marque la source `tiktok` dans chaque réponse.
 
 Pour d'autres réseaux, ajoute `?utm_source=` au lien, par exemple `candidature.html?utm_source=instagram`.

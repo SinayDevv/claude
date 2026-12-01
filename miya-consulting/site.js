@@ -54,17 +54,28 @@
   // Envoi d'un formulaire : Netlify Forms + copie dans Google Sheet si configuré
   window.MIYA_envoyer = function (form) {
     var data = new URLSearchParams(new FormData(form));
+    if (CONFIG.modeApercu) return Promise.resolve({ ok: true });
+
+    var envois = [];
+
+    // 1. Google Sheet (marche chez n'importe quel hébergeur : Vercel, Netlify, Hostinger…)
     if (CONFIG.googleSheetUrl) {
       var copie = new URLSearchParams(data);
       copie.set("formulaire", form.getAttribute("name"));
-      try { fetch(CONFIG.googleSheetUrl, { method: "POST", mode: "no-cors", body: copie }); } catch (e) {}
+      envois.push(fetch(CONFIG.googleSheetUrl, { method: "POST", mode: "no-cors", body: copie }));
     }
-    if (CONFIG.modeApercu) return Promise.resolve({ ok: true });
-    return fetch("/", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: data.toString()
-    }).then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res; });
+
+    // 2. Netlify Forms (seulement si le site est hébergé sur Netlify)
+    if (CONFIG.netlifyForms) {
+      envois.push(fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: data.toString()
+      }).then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res; }));
+    }
+
+    if (!envois.length) return Promise.reject(new Error("Aucune destination configurée"));
+    return Promise.all(envois);
   };
 
   // Formulaires simples (une seule étape)
